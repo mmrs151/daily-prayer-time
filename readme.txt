@@ -5,7 +5,7 @@ Tags: prayer time, salah time, salat, namaz, Quran verse
 Requires at least: 6.6
 Requires PHP: 8.2
 Tested up to: 7.1
-Stable tag: 2026.10.30
+Stable tag: 2026.11.29
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -130,6 +130,11 @@ Please look at https://trello.com/b/6Re5Dga7/salah-time-wordpress-plugin
 
 == Changelog ==
 
+= 2026.11.29 =
+* Restore the original daily table HTML by default so existing custom CSS keeps working; use layout="modern" to opt in to the redesigned view.
+* Fix Hijri date markup appearing as text in the redesigned daily table headers and escape imported Hijri date text.
+* Make the SVN packaging script directly executable and expand the local shortcode regression gallery.
+
 = 2026.10.30 =
 * Add optional weekday scheduling for individual digital-screen media slides. Existing slides continue to display daily.
 * Refresh the horizontal and vertical daily timetable layouts and improve weekday checkbox visibility in settings.
@@ -218,6 +223,9 @@ Please look at https://trello.com/b/6Re5Dga7/salah-time-wordpress-plugin
 * Fix: Fix JS bug
 
 == Upgrade Notice ==
+
+= 2026.11.29 =
+* Restores the original daily table markup for custom CSS compatibility. The redesigned view remains available with layout="modern". Requires PHP 8.2 and WordPress 6.6 or newer.
 
 = 2026.10.30 =
 * PHP 8.2 and WordPress 6.6 or newer are required. Media slides can now be scheduled for selected weekdays; existing slides remain daily.

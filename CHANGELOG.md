@@ -1,5 +1,17 @@
 # Changelog
 
+## [2026.11.29] - 2026-11-29
+
+### Fixed
+- Restored the original HTML of daily horizontal and vertical tables by default for existing custom CSS. The redesigned layout remains available with `layout="modern"`.
+- Removed visible Hijri date HTML tags from the redesigned headers and escaped imported Hijri date text.
+- Made `scripts/build-svn-package.sh` executable from the shell.
+
+### Added
+- Expanded the local WordPress shortcode gallery with original and modern layout variants for release checks.
+
+---
+
 ## [2026.10.30] - 2026-10-30
 
 ### Added
