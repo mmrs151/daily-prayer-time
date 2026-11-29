@@ -23,6 +23,9 @@ if (!get_option('dpt_demo_seeded')) {
     update_option('dpt_demo_seeded', 1);
 }
 
+// Show the Hijri date on the demo pages so escaped-markup regressions are visible.
+update_option('hijri-chbox', '1');
+
 if (!get_option('dpt_demo_slides_seeded')) {
     $pluginFile = dirname(__DIR__) . '/daily-prayer-time.php';
     update_option('slider-chbox', 'slider');
@@ -62,7 +65,7 @@ $shortcodes = array(
     'quran_verse', 'hijri_date'
 );
 
-$links = array();
+$shortcodeLinks = array();
 $horizontalPageId = 0;
 $verticalPageId = 0;
 foreach ($shortcodes as $tag) {
@@ -70,7 +73,9 @@ foreach ($shortcodes as $tag) {
     $isHorizontal = $tag === 'dailytable_horizontal';
     $isVertical = $tag === 'dailytable_vertical';
     $isDailyTable = $isHorizontal || $isVertical;
-    $id = dpt_demo_page($isDailyTable ? 'Daily prayer times' : '[' . $tag . ']', $slug,
+    $pageTitle = $isVertical ? 'Daily table, vertical (original)' :
+        ($isHorizontal ? 'Daily table, horizontal (original)' : '[' . $tag . ']');
+    $id = dpt_demo_page($pageTitle, $slug,
         $isDailyTable ? '[' . $tag . ']' :
         '<p>This page renders <code>&#91;' . esc_html($tag) . '&#93;</code>.</p>[' . $tag . ']');
     if (is_wp_error($id)) {
@@ -86,17 +91,32 @@ foreach ($shortcodes as $tag) {
         update_post_meta($id, '_wp_page_template', '../Views/DSTemplate.php');
         wp_update_post(array('ID' => $id, 'post_content' => '[' . $tag . ']'));
     }
-    $links[] = '<li><a href="' . esc_url(get_permalink($id)) . '"><code>&#91;' . esc_html($tag) . '&#93;</code></a></li>';
+    $shortcodeLinks[] = '<li><a href="' . esc_url(get_permalink($id)) . '"><code>&#91;' . esc_html($tag) . '&#93;</code></a></li>';
 }
 
 $variants = array(
     'Digital screen, portrait' => '[digital_screen view="vertical"]',
     'Digital screen, presentation' => '[digital_screen view="presentation"]',
     'Digital screen, EICT template' => '[digital_screen template="eict"]',
+    'Digital screen, Usman template' => '[digital_screen template="usman"]',
+    'Digital screen, My Masjid template' => '[digital_screen template="my-masjid"]',
+    'Daily table, vertical modern' => '[dailytable_vertical layout="modern"]',
+    'Daily table, horizontal modern' => '[dailytable_horizontal layout="modern"]',
     'Daily table, Hanafi' => '[dailytable_vertical asr="hanafi"]',
-    'Daily table, Iqamah only' => '[dailytable_horizontal display="iqamah_only"]',
+    'Daily table, horizontal Hanafi' => '[dailytable_horizontal asr="hanafi"]',
+    'Daily table, vertical Iqamah only' => '[dailytable_vertical display="iqamah_only"]',
+    'Daily table, vertical Azan only' => '[dailytable_vertical display="azan_only"]',
+    'Daily table, horizontal Iqamah only' => '[dailytable_horizontal display="iqamah_only"]',
+    'Daily table, horizontal Azan only' => '[dailytable_horizontal display="azan_only"]',
+    'Daily table, vertical modern Iqamah only' => '[dailytable_vertical layout="modern" display="iqamah_only"]',
+    'Daily table, vertical modern Azan only' => '[dailytable_vertical layout="modern" display="azan_only"]',
+    'Daily table, horizontal modern Iqamah only' => '[dailytable_horizontal layout="modern" display="iqamah_only"]',
+    'Daily table, horizontal modern Azan only' => '[dailytable_horizontal layout="modern" display="azan_only"]',
+    'Daily table, horizontal div layout' => '[dailytable_horizontal use_div_layout="1"]',
+    'Monthly table, Iqamah only' => '[monthlytable display="iqamah_only"]',
     'Monthly table, Azan only' => '[monthlytable display="azan_only"]',
 );
+$variantLinks = array();
 foreach ($variants as $title => $code) {
     $slug = 'variant-' . sanitize_title($title);
     $id = dpt_demo_page($title, $slug,
@@ -108,21 +128,28 @@ foreach ($variants as $title => $code) {
         update_post_meta($id, '_wp_page_template', '../Views/DSTemplate.php');
         wp_update_post(array('ID' => $id, 'post_content' => $code));
     }
-    $links[] = '<li><a href="' . esc_url(get_permalink($id)) . '">' . esc_html($title) . '</a></li>';
+    $variantLinks[] = '<li><a href="' . esc_url(get_permalink($id)) . '">' . esc_html($title) . '</a></li>';
 }
 
 $gallery = dpt_demo_page('Shortcode gallery', 'shortcode-gallery',
     '<p>Sample EICT 2026 timetable is loaded. Every registered shortcode has its own page. '
+    . 'The plain daily table shortcodes use the original HTML for custom CSS compatibility; modern pages use layout="modern". '
     . 'The digital screen has a daily image, a Friday image, a weekend image, and a message shown only today. '
     . 'Change their weekdays under Daily Prayer Time → Digital Screen → Slider Settings.</p>'
-    . '<ul>' . implode('', $links) . '</ul>');
+    . '<h2>All shortcodes</h2><ul>' . implode('', $shortcodeLinks) . '</ul>'
+    . '<h2>Layout and display regressions</h2><ul>' . implode('', $variantLinks) . '</ul>');
 if (is_wp_error($gallery)) {
     throw new RuntimeException($gallery->get_error_message());
 }
 update_option('show_on_front', 'page');
 update_option('page_on_front', $gallery);
-if ($horizontalPageId && $verticalPageId && (int) get_option('dpt_demo_css_version', 0) < 3) {
-    $css = '';
+if ($horizontalPageId && $verticalPageId && (int) get_option('dpt_demo_css_version', 0) < 4) {
+    $css = 'header .wp-block-navigation {display:none!important;}'
+        . 'body.home .wp-block-post-content ul {'
+        . 'display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));'
+        . 'gap:8px 16px;padding-left:0;list-style:none;}'
+        . 'body.home .wp-block-post-content li {'
+        . 'margin:0;padding:10px 12px;border:1px solid #dce8e4;border-radius:8px;}';
     foreach (array($horizontalPageId, $verticalPageId) as $pageId) {
         $page = 'body.page-id-' . (int) $pageId;
         $css .= $page . ' header .wp-block-navigation {display:none!important;}'
@@ -134,6 +161,7 @@ if ($horizontalPageId && $verticalPageId && (int) get_option('dpt_demo_css_versi
             . $page . ' .wp-block-post-content {margin-top:0!important;}';
     }
     wp_update_custom_css_post($css);
-    update_option('dpt_demo_css_version', 3);
+    update_option('dpt_demo_css_version', 4);
 }
-echo 'Created shortcode gallery and ' . count($shortcodes) . " shortcode pages.\n";
+echo 'Created shortcode gallery, ' . count($shortcodes) . ' shortcode pages, and '
+    . count($variants) . " variant pages.\n";
