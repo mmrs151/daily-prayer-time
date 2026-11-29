@@ -1,7 +1,7 @@
 <?php
 /*
 Plugin Name: Daily Prayer Time
-Version: 2026.10.30
+Version: 2026.11.29
 Requires at least: 6.6
 Requires PHP: 8.2
 Plugin URI: https://wordpress.org/plugins/daily-prayer-time-for-mosques/
@@ -65,7 +65,7 @@ require_once ('API/v1/PrayerTimeController.php');
 require_once ('Models/CustomPluginSettings.php');
 require_once ('Models/QuranADay/QuranDB.php');
 
-define('DPT_PLUGIN_VERSION', "2026.10.30");
+define('DPT_PLUGIN_VERSION', "2026.11.29");
 define('DPT_PLUGIN_FILE', plugin_basename(__FILE__));
 
 class DailyPrayerTime extends WP_Widget
