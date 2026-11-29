@@ -119,32 +119,74 @@ foreach ($cases as $case) {
     dpt_check(do_shortcode($case) !== $case, "Shortcode did not execute: $case");
 }
 $horizontalOutput = do_shortcode('[dailytable_horizontal]');
-dpt_check(strpos($horizontalOutput, 'dpt-horizontal-overview') !== false &&
-    strpos($horizontalOutput, 'dpt-horizontal-table-scroll') !== false,
-    'Horizontal timetable compact layout is missing');
-dpt_check(strpos($horizontalOutput, 'dpt-horizontal-begins') !== false &&
-    strpos($horizontalOutput, 'dpt-horizontal-iqamah') !== false,
-    'Horizontal timetable prayer rows are missing');
+dpt_check(strpos($horizontalOutput, '<table class="customStyles dptUserStyles dptTimetable') !== false &&
+    strpos($horizontalOutput, 'dpt-horizontal-shell') === false,
+    'Horizontal timetable no longer preserves the legacy table markup');
+dpt_check(strpos($horizontalOutput, '<th class="tableHeading">') !== false &&
+    strpos($horizontalOutput, 'dpt-horizontal-begins') === false,
+    'Horizontal timetable legacy prayer rows are missing');
+$modernHorizontal = do_shortcode('[dailytable_horizontal layout="modern"]');
+dpt_check(strpos($modernHorizontal, 'dpt-horizontal-overview') !== false &&
+    strpos($modernHorizontal, 'dpt-horizontal-table-scroll') !== false &&
+    strpos($modernHorizontal, 'dpt-horizontal-begins') !== false,
+    'Opt-in horizontal layout is missing');
+foreach (array('iqamah_only', 'azan_only') as $display) {
+    $variant = do_shortcode('[dailytable_horizontal layout="modern" display="' . $display . '"]');
+    dpt_check(strpos($variant, 'dpt-horizontal-shell') !== false &&
+        strpos($variant, '</table></div></div>') !== false,
+        "Modern horizontal $display layout is incomplete");
+}
 $iqamahOnlyOutput = do_shortcode('[dailytable_horizontal display="iqamah_only"]');
-dpt_check(strpos($iqamahOnlyOutput, 'dpt-horizontal-iqamah') !== false &&
+dpt_check(strpos($iqamahOnlyOutput, 'Iqamah') !== false &&
     strpos($iqamahOnlyOutput, 'dpt-horizontal-begins') === false,
     'Horizontal Iqamah-only view has the wrong prayer rows');
 $azanOnlyOutput = do_shortcode('[dailytable_horizontal display="azan_only"]');
-dpt_check(strpos($azanOnlyOutput, 'dpt-horizontal-begins') !== false &&
+dpt_check(strpos($azanOnlyOutput, 'Begins') !== false &&
     strpos($azanOnlyOutput, 'dpt-horizontal-iqamah') === false,
     'Horizontal Azan-only view has the wrong prayer rows');
 $dailyOutput = do_shortcode('[dailytable_vertical]');
-dpt_check(strpos($dailyOutput, 'dpt-vertical-shell') !== false &&
-    strpos($dailyOutput, 'dpt-vertical-headings') !== false,
-    'Vertical timetable compact layout is missing');
-dpt_check(substr_count($dailyOutput, 'dpt-vertical-prayer-row') >= 6,
-    'Vertical timetable prayer rows are missing');
+dpt_check(strpos($dailyOutput, '<table class="dptTimetable') !== false &&
+    strpos($dailyOutput, 'dpt-vertical-shell') === false,
+    'Vertical timetable no longer preserves the legacy table markup');
+dpt_check(substr_count($dailyOutput, 'class="prayerName ') >= 6 &&
+    strpos($dailyOutput, 'dpt-vertical-prayer-row') === false,
+    'Vertical timetable legacy prayer rows are missing');
+$modernVertical = do_shortcode('[dailytable_vertical layout="modern"]');
+dpt_check(strpos($modernVertical, 'dpt-vertical-shell') !== false &&
+    strpos($modernVertical, 'dpt-vertical-headings') !== false &&
+    substr_count($modernVertical, 'dpt-vertical-prayer-row') >= 6,
+    'Opt-in vertical layout is missing');
+foreach (array('iqamah_only', 'azan_only') as $display) {
+    $variant = do_shortcode('[dailytable_vertical layout="modern" display="' . $display . '"]');
+    dpt_check(strpos($variant, 'dpt-vertical-shell') !== false &&
+        strpos($variant, '</table></div>') !== false,
+        "Modern vertical $display layout is incomplete");
+}
+$previousHijriSetting = get_option('hijri-chbox');
+update_option('hijri-chbox', '1');
+foreach (array('[dailytable_vertical]', '[dailytable_horizontal]',
+    '[dailytable_vertical layout="modern"]', '[dailytable_horizontal layout="modern"]') as $shortcode) {
+    $hijriOutput = do_shortcode($shortcode);
+    $isModern = strpos($shortcode, 'layout="modern"') !== false;
+    dpt_check(($isModern ? strpos($hijriOutput, 'dpt-horizontal-hijri') !== false
+            && strpos($hijriOutput, '<p class="hijriDate">') === false
+            : strpos($hijriOutput, '<p class="hijriDate">') !== false) &&
+        strpos($hijriOutput, '&lt;p') === false,
+        "$shortcode exposed Hijri date markup in its header");
+}
+$unsafeHijriRow = $todayRow;
+$unsafeHijriRow['hijri_date'] = '<script>alert(1)</script>';
+$hijriMarkup = (new DPTHelper())->getHijriDate(1, 1, 2026, $unsafeHijriRow);
+dpt_check(strpos($hijriMarkup, '<script>') === false &&
+    strpos($hijriMarkup, '&lt;script&gt;') !== false,
+    'Imported Hijri date was not escaped');
+update_option('hijri-chbox', $previousHijriSetting);
 $verticalIqamahOutput = do_shortcode('[dailytable_vertical display="iqamah_only"]');
-dpt_check(strpos($verticalIqamahOutput, 'dpt-vertical-shell') !== false &&
+dpt_check(strpos($verticalIqamahOutput, 'dpt-vertical-shell') === false &&
     strpos($verticalIqamahOutput, 'Iqamah') !== false,
     'Vertical Iqamah-only view failed to render');
 $verticalAzanOutput = do_shortcode('[dailytable_vertical display="azan_only"]');
-dpt_check(strpos($verticalAzanOutput, 'dpt-vertical-shell') !== false &&
+dpt_check(strpos($verticalAzanOutput, 'dpt-vertical-shell') === false &&
     strpos($verticalAzanOutput, 'Begins') !== false,
     'Vertical Azan-only view failed to render');
 dpt_check(strpos($dailyOutput, '06:26') !== false,

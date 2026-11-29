@@ -85,6 +85,8 @@ Once the installation above is done, this will allow the **Admin/Editor**
 12. **[disable_overnight_dim] - disable overnight dimming of the digital screen
 ... and more. Check the 'helps-and-tips' page in plugin settings once you install it.
 
+The daily table shortcodes keep their original HTML by default so existing custom CSS continues to work. Use [dailytable_horizontal layout="modern"] or [dailytable_vertical layout="modern"] to opt in to the redesigned layout.
+
 == Installation ==
 1. Download the plugin
 2. Simply go under the Plugins page, then click on Add new and select the plugin's .zip file

@@ -145,7 +145,7 @@ class DPTHelper
                 $hijriDate = $hijridateArray['day']. ' '. $hijridateArray['month'] . ' ' . $hijridateArray['year'];
             }
 
-            return '<p class="hijriDate"> '. $hijriDate .'</p>';
+            return '<p class="hijriDate"> ' . esc_html($hijriDate) . '</p>';
         }
         return '';
     }
