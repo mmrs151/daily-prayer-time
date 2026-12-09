@@ -363,6 +363,10 @@ class DigitalScreenSettings {
                         <li>Select page template: <code>Digital Screen Prayer Time</code></li>
                         <li>Add shortcode: <code>[digital_screen]</code></li>
                     </ol>
+                    <p>This template displays the prayer shortcodes using the plugin’s styles. Add screen-specific rules under Additional CSS.</p>
+                    <p>To show this display inside a normal page or a page builder, add
+                        <code>[dpt_embed page="123" height="600"]</code> in a Shortcode block or widget.
+                        Replace 123 with the published display page’s ID. Height is in pixels.</p>
                     <h3>Shortcode Options</h3>
                     <ul>
                         <li><code>[digital_screen view='vertical']</code> - Mobile display</li>

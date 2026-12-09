@@ -103,6 +103,29 @@ foreach ($shortcodes as $tag) {
     }
 }
 
+foreach (array('ishraq', 'zawal') as $tag) {
+    $previousOffset = get_option($tag);
+    delete_option($tag);
+    dpt_check(do_shortcode("[$tag]") === '', "[$tag] displayed a time without an offset");
+    update_option($tag, 0);
+    dpt_check(do_shortcode("[$tag]") === '', "[$tag] displayed a time when disabled");
+    if ($previousOffset === false) {
+        delete_option($tag);
+    } else {
+        update_option($tag, $previousOffset);
+    }
+}
+dpt_check(do_shortcode('[quran_verse min_word="20" max_word="20"]') === '',
+    'A verse filter with no matches rendered a blank quotation');
+foreach (array('english', 'bangla') as $language) {
+    $verse = do_shortcode('[quran_verse language="' . $language . '"]');
+    dpt_check((bool) preg_match('~quran\.com/[0-9]+/[0-9]+~', $verse),
+        "Missing verse reference for $language");
+    if ($language === 'bangla') {
+        dpt_check((bool) preg_match('/[\x{0980}-\x{09FF}]/u', $verse), 'Bangla verse missing Bangla text');
+    }
+}
+
 $cases = array(
     '[dailytable_vertical]', '[dailytable_horizontal]',
     '[dailytable_vertical asr="hanafi"]', '[dailytable_horizontal asr="hanafi"]',

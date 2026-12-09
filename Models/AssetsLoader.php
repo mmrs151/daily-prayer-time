@@ -30,15 +30,6 @@
             wp_enqueue_script( 'dpt',$path. '../Assets/js/dpt.js', array( 'jquery' ),
                 DPT_PLUGIN_VERSION . '-' . filemtime(__DIR__ . '/../Assets/js/dpt.js'), true );
         
-            $protocol = isset( $_SERVER['HTTPS'] ) ? 'https://' : 'http://';
-            $params = array(
-                'ajaxurl' => admin_url( 'admin-ajax.php', $protocol ),
-                'fajrAdhanUrl' => get_option('fajrAdhanUrl') ?? plugins_url( '../Assets/sounds/fajr.mp3', __FILE__ ),
-                'otherAdhanUrl' =>get_option('otherAdhanUrl') ?? plugins_url( '../Assets/sounds/adhan.mp3', __FILE__ ),
-                'beep' => plugins_url( '../Assets/sounds/beep.mp3', __FILE__ ),
-            );
-            
-        
             wp_enqueue_script( 'dpt_popper_js', plugins_url( '../Assets/js/popper.min-1.12.9.js', __FILE__ ), array( 'jquery' ), DPT_PLUGIN_VERSION);
             wp_enqueue_script("jquery-ui-tabs");
             wp_enqueue_script( 'jquery-ui-dialog' );
@@ -49,9 +40,19 @@
             wp_enqueue_script("dpt-iconify", plugins_url( '../Assets/js/iconify.min.js', __FILE__ ), array( 'jquery' ), DPT_PLUGIN_VERSION );
         
             // Print the script to our page
-            wp_localize_script( 'dpt', 'timetable_params', $params );
+            wp_localize_script( 'dpt', 'timetable_params', self::scriptParams() );
         }
     
+        public static function scriptParams()
+        {
+            return array(
+                'ajaxurl' => admin_url('admin-ajax.php'),
+                'fajrAdhanUrl' => get_option('fajrAdhanUrl') ?: plugins_url('../Assets/sounds/fajr.mp3', __FILE__),
+                'otherAdhanUrl' => get_option('otherAdhanUrl') ?: plugins_url('../Assets/sounds/adhan.mp3', __FILE__),
+                'beep' => plugins_url('../Assets/sounds/beep.mp3', __FILE__),
+            );
+        }
+
         private function add_stylesheet() {
             wp_register_style( 'timetable-style', plugins_url('../Assets/css/styles.css', __FILE__), array(),
                 DPT_PLUGIN_VERSION . '-' . filemtime(__DIR__ . '/../Assets/css/styles.css') );

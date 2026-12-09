@@ -1,5 +1,17 @@
 # Changelog
 
+## [2026.12.09] - 2026-12-09
+
+### Added
+- Embed a dedicated prayer time page in a regular WordPress page or builder using `[dpt_embed]`.
+
+### Fixed
+- Isolated the Digital Screen Prayer Time template from site-wide theme and page builder styles while preserving the plugin's screen settings and custom CSS.
+- Stopped disabled Ishraq and Zawal shortcodes from displaying midnight.
+- Handled Quran verse filters that return no matches.
+
+---
+
 ## [2026.11.29] - 2026-11-29
 
 ### Fixed
