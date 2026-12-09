@@ -16,10 +16,7 @@ class MonthlyShortCode
 
     public function printMonthlyTimeTable($attr)
     {
-        $data = $this->getTimeTableHeading($attr);
-        ob_start();
-        return $data;
-        return ob_get_clean();
+        return $this->getTimeTableHeading($attr);
     }
 
     /**

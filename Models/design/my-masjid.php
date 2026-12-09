@@ -11,12 +11,6 @@ $localTimes = $this->getLocalTimes();
 $maghribTime = isset($this->row['maghrib_begins']) ? substr($this->row['maghrib_begins'], 0, 5) : '20:00';
 $fajrTime = isset($this->row['fajr_begins']) ? substr($this->row['fajr_begins'], 0, 5) : '04:00';
 ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title><?php echo get_bloginfo('name'); ?> – Prayer Times</title>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -424,8 +418,6 @@ $fajrTime = isset($this->row['fajr_begins']) ? substr($this->row['fajr_begins'],
   }
 }
 </style>
-</head>
-<body>
 
 <div class="screen x-board-my-masjid" 
      data-maghrib="<?php echo $maghribTime; ?>" 
@@ -576,6 +568,3 @@ function checkDarkMode() {
 updateClock();
 setInterval(updateClock, 1000);
 </script>
-
-</body>
-</html>

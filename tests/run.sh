@@ -30,3 +30,15 @@ trap cleanup EXIT
     --admin_email=test@example.invalid --skip-email
 "${dc[@]}" run --rm wp "${wp[@]}" plugin activate dpt
 "${dc[@]}" run --rm wp "${wp[@]}" eval-file wp-content/plugins/dpt/tests/integration.php
+"${dc[@]}" run --rm wp "${wp[@]}" eval-file wp-content/plugins/dpt/tests/screen-isolation.php
+
+if [[ "${DPT_TEST_BUILDERS:-0}" == 1 ]]; then
+    "${dc[@]}" run --rm wp "${wp[@]}" plugin install elementor siteorigin-panels --activate
+    for theme in astra twentytwentythree twentytwentyfour twentytwentyfive; do
+        if ! "${dc[@]}" run --rm wp "${wp[@]}" theme is-installed "$theme"; then
+            "${dc[@]}" run --rm wp "${wp[@]}" theme install "$theme"
+        fi
+        "${dc[@]}" run --rm wp "${wp[@]}" theme activate "$theme"
+        "${dc[@]}" run --rm wp "${wp[@]}" eval-file wp-content/plugins/dpt/tests/screen-isolation.php
+    done
+fi

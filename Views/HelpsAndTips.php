@@ -15,6 +15,8 @@ $specialFeatures = [
     '[display_iqamah_update]', '[quran_verse]', '[digital_screen]', '[hijri_date]'
 ];
 
+$embedExample = '[dpt_embed page="123" height="600"]';
+
 $options = [
     ['key' => 'asr', 'value' => 'hanafi', 'desc' => 'Use Hanafi Asr start method'],
     ['key' => 'display', 'value' => 'iqamah_only/azan_only', 'desc' => 'Show only azan or iqamah times'],
@@ -118,6 +120,18 @@ $examples = [
                     <div class="dpt-shortcode-card" onclick="copyShortcode(this, '<?php echo esc_attr($sc); ?>')"><?php echo esc_html($sc); ?></div>
                 <?php endforeach; ?>
             </div>
+        </div>
+    </div>
+
+    <div class="dpt-help-accordion">
+        <div class="accordion-header" onclick="toggleHelpAccordion(this)">Embed a Prayer Time Display</div>
+        <div class="accordion-content">
+            <ol>
+                <li>Create a page with the <strong>Digital Screen Prayer Time</strong> template. Add your digital screen or timetable shortcode and publish the page.</li>
+                <li>Copy the example below into a Shortcode block or widget on the page where the display should appear.</li>
+                <li>Replace 123 with the published display page’s ID. Set the height in pixels, or omit it to use 600.</li>
+            </ol>
+            <button type="button" class="dpt-shortcode-card" onclick="copyShortcode(this, '<?php echo esc_attr($embedExample); ?>')"><?php echo esc_html($embedExample); ?></button>
         </div>
     </div>
 
