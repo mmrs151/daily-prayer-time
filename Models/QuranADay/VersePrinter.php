@@ -19,6 +19,9 @@ class VersePrinter
     public function printVerse($attr=array())
     {
         $quote = $this->db->getQuote($attr);
+        if (!$quote) {
+            return '';
+        }
 
         return
         "

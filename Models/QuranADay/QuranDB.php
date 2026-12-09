@@ -87,21 +87,21 @@ class DPTQuranDB
             $lang = $attr['language'];
         } 
 
-        // $sql = 'SELECT *, (length(text)-LENGTH(REPLACE(text, " ", "")) + 1) as size FROM '.$this->tableName.
-        //     ' WHERE lang =  "' . $lang .'" having size >' . $minWord . ' and size < ' . $maxWord . ' order by rand() limit 1;';
-
         global $wpdb;
 
         $prepared = $wpdb->prepare(
-            'SELECT *, (length(text)-LENGTH(REPLACE(text, " ", "")) + 1) as size FROM '.$this->tableName.
-            ' WHERE lang =  %s having size > %d and size <  %d  order by rand() limit 1;',
+            "SELECT * FROM (SELECT *, LENGTH(text) - LENGTH(REPLACE(text, ' ', '')) + 1 AS size
+             FROM {$this->tableName} WHERE lang = %s) AS verses
+             WHERE size > %d AND size < %d ORDER BY RAND() LIMIT 1",
             array( $lang, $minWord, $maxWord )
         );
-            
-        $result = $wpdb->get_results($prepared, ARRAY_A);
-        $result[0]['name'] = $this->rand->getSuraName($result[0]['sura'], $lang);
-        
-        return $result[0];
+
+        $quote = $wpdb->get_row($prepared, ARRAY_A);
+        if (!$quote) {
+            return array();
+        }
+        $quote['name'] = $this->rand->getSuraName($quote['sura'], $lang);
+        return $quote;
     }
 
     /**

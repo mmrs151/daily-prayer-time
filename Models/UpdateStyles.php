@@ -1,18 +1,16 @@
 <?php
 class UpdateStyles
 {
-    /** @var string */
-    private $handle;
-
     /** @var array */
     private $options;
 
-    public function __construct($handle)
+    public function __construct($handle = null)
     {
-        $this->handle = $handle;
         $this->loadOptions();
-        $this->setScript();
-        $this->setStyles();
+        if ($handle !== null) {
+            $this->setScript();
+            wp_add_inline_style($handle, $this->getCss());
+        }
     }
 
     private function loadOptions()
@@ -58,7 +56,7 @@ class UpdateStyles
         );
     }
 
-    private function setStyles()
+    public function getCss()
     {
         $css = '';
         $css .= $this->getTableBackgroundStyles();
@@ -68,7 +66,7 @@ class UpdateStyles
         $css .= $this->getHighlightStyles();
         $css .= $this->getDigitalScreenStyles();
 
-        wp_add_inline_style($this->handle, $this->minifyCss($css));
+        return $this->minifyCss($css);
     }
 
     private function getTableBackgroundStyles()

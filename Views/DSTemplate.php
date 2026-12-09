@@ -1,71 +1,34 @@
 <?php /* Template Name: Digital Screen Prayer Time */
+defined('ABSPATH') || exit;
 
-if (is_page_template( '../Views/DSTemplate.php' )) {
-
-    function enqueue_dpt_scripts() {
-        wp_enqueue_script('dpt', plugin_dir_url(__FILE__) . 'js/dpt.js', array('jquery'), '1.0', true);
-        
-        wp_enqueue_style('google-fonts', 'https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&family=Tajawal:wght@400;700&display=swap', array(), null);
-    }
-
-    add_action('wp_enqueue_scripts', 'enqueue_dpt_scripts');
-
-    wp_enqueue_script( 'dpt_bootstrap_js', plugins_url( '../Assets/js/bootstrap.bundle.min.js', __FILE__ ), array( 'jquery' ), DPT_PLUGIN_VERSION);
-
-    wp_register_style( 'timetable-style', plugins_url('../Assets/css/styles.css', __FILE__), array(),
-        DPT_PLUGIN_VERSION . '-' . filemtime(__DIR__ . '/../Assets/css/styles.css') );
-    wp_enqueue_style( 'timetable-style' );
-    
-    wp_register_style( 'dpt_bootstrap', plugins_url('../Assets/css/bootstrap.min.css', __FILE__), array(), DPT_PLUGIN_VERSION );
-    
-    wp_enqueue_style( 'dpt_bootstrap' );
-
-    require_once plugin_dir_path(__FILE__) . '../Models/UpdateStyles.php';
-    new UpdateStyles('timetable-style');
-    
-    // Set headers to prevent caching
-    add_action('send_headers', function() {
-        header('Cache-Control: no-cache, no-store, must-revalidate');
-        header('Pragma: no-cache');
-        header('Expires: 0');
-    });
-}
-
+nocache_headers();
+the_post();
+$content = DSTemplateLoader::screenContent();
+$assets = plugins_url('Assets/', dirname(__DIR__) . '/daily-prayer-time.php');
+$version = DPT_PLUGIN_VERSION;
+$styles = new UpdateStyles();
 ?>
-
-<!DOCTYPE html>
+<!doctype html>
 <html <?php language_attributes(); ?>>
 <head>
-    <meta charset="<?php bloginfo( 'charset' ); ?>">
+    <meta charset="<?php bloginfo('charset'); ?>">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-    <meta http-equiv="Pragma" content="no-cache" />
-    <meta http-equiv="Expires" content="0" />
-    
-    <link rel="profile" href="http://gmpg.org/xfn/11">
-
-    <?php wp_head(); ?>
-
-    <style>
-        <?php echo esc_html(get_option('ds-additional-css')); ?>
-    </style>
-    
+    <title><?php echo esc_html(get_the_title()); ?></title>
+    <link rel="stylesheet" href="<?php echo esc_url($assets . 'css/bootstrap.min.css?ver=' . $version); ?>">
+    <link rel="stylesheet" href="<?php echo esc_url($assets . 'css/styles.css?ver=' . filemtime(dirname(__DIR__) . '/Assets/css/styles.css')); ?>">
+    <link rel="stylesheet" href="<?php echo esc_url($assets . 'css/vergestyles.css?ver=' . $version); ?>">
 </head>
-
 <body class="google-font">
+<div class="entry-content"><?php echo $content; ?></div>
+<?php // Preserve CSS combinators and quoted font names while preventing an HTML end tag inside raw CSS. ?>
+<style id="dpt-screen-options"><?php echo str_ireplace('</style', '<\/style', $styles->getCss() . "\n" . get_option('ds-additional-css', '')); ?></style>
+<script src="<?php echo esc_url(includes_url('js/jquery/jquery.min.js')); ?>"></script>
+<script>var timetable_params = <?php echo wp_json_encode(AssetsLoader::scriptParams(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;</script>
 <?php
-
-while ( have_posts() ) : the_post(); ?>
-
-    <div class="entry-content">
-
-        <?php the_content(); ?>
-
-    </div><!-- .entry-content -->
-
-<?php
-endwhile;
+foreach (array('bootstrap.bundle.min.js', 'jquery.blockUI-2.70.js', 'jquery.marquee.min.js', 'NoSleep.min.js', 'iconify.min.js', 'dpt.js') as $script) {
+    $revision = $script === 'dpt.js' ? filemtime(dirname(__DIR__) . '/Assets/js/dpt.js') : $version;
+    echo '<script src="' . esc_url($assets . 'js/' . $script . '?ver=' . $revision) . '"></script>' . "\n";
+}
 ?>
-<?php wp_footer(); ?>
 </body>
 </html>

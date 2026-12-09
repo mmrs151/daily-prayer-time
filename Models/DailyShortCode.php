@@ -448,6 +448,9 @@ class DailyShortCode extends TimetablePrinter
     
     public function scZawal($attr)
     {
+        if ((int) get_option('zawal') === 0) {
+            return '';
+        }
         $zuhrBegins = $this->row['zuhr_begins'];
         if (isset($attr['zuhr_begins'])) {
             $zuhrBegins = $attr['zuhr_begins'];
@@ -473,6 +476,9 @@ class DailyShortCode extends TimetablePrinter
     
     public function scIshraq($attr)
     {
+        if ((int) get_option('ishraq') === 0) {
+            return '';
+        }
         $sunrise = $this->row['sunrise'];
         if (isset($attr['sunrise'])) {
             $sunrise = $attr['sunrise'];

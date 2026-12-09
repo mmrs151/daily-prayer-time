@@ -5,7 +5,7 @@ Tags: prayer time, salah time, salat, namaz, Quran verse
 Requires at least: 6.6
 Requires PHP: 8.2
 Tested up to: 7.1
-Stable tag: 2026.11.29
+Stable tag: 2026.12.09
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -82,10 +82,12 @@ Once the installation above is done, this will allow the **Admin/Editor**
 9. **[monthlytable heading="Månedlige Tidsplan"]** - Display monthly time table heading in any language, default is 'Monthly Time Table for'
 10. **[digital_screen]** - Display prayer time on big monitors in the masjid
 11. **[quran_verse]** - Display a random verse from the Holy Quran 
-12. **[disable_overnight_dim] - disable overnight dimming of the digital screen
+12. **[digital_screen disable_overnight_dim="true"]** - Disable overnight dimming on this digital screen
 ... and more. Check the 'helps-and-tips' page in plugin settings once you install it.
 
 The daily table shortcodes keep their original HTML by default so existing custom CSS continues to work. Use [dailytable_horizontal layout="modern"] or [dailytable_vertical layout="modern"] to opt in to the redesigned layout.
+
+To protect a TV display from site-wide design changes, assign its page the **Digital Screen Prayer Time** template. It renders the prayer shortcodes and the mosque’s Digital Screen Additional CSS. To embed that display or a dedicated daily or monthly timetable in a builder page, use `[dpt_embed page="123" height="600"]` in a Shortcode block or widget. Use the published display page’s ID and the desired height in pixels.
 
 == Installation ==
 1. Download the plugin
@@ -129,6 +131,11 @@ Please look at https://trello.com/b/6Re5Dga7/salah-time-wordpress-plugin
 12. Sample 2
 
 == Changelog ==
+
+= 2026.12.09 =
+* Isolate pages using the Digital Screen Prayer Time template from site-wide theme and page builder styles.
+* Add [dpt_embed page="123" height="600"] to show a dedicated prayer time display inside a regular page or builder.
+* Leave Ishraq and Zawal blank when disabled, and handle Quran verse filters with no matches.
 
 = 2026.11.29 =
 * Restore the original daily table HTML by default so existing custom CSS keeps working; use layout="modern" to opt in to the redesigned view.
@@ -223,6 +230,9 @@ Please look at https://trello.com/b/6Re5Dga7/salah-time-wordpress-plugin
 * Fix: Fix JS bug
 
 == Upgrade Notice ==
+
+= 2026.12.09 =
+* Pages using the Digital Screen Prayer Time template now use their own styles. Manage screen-specific CSS in the plugin's Digital Screen settings.
 
 = 2026.11.29 =
 * Restores the original daily table markup for custom CSS compatibility. The redesigned view remains available with layout="modern". Requires PHP 8.2 and WordPress 6.6 or newer.
